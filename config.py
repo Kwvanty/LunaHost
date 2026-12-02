@@ -61,8 +61,9 @@ if _ON_HOSTLESS and DB_BACKEND != "postgres":
         "so Hostless provides DATABASE_URL, then redeploy."
     )
 
-DATA_DIR = Path(os.environ.get("LUNA_LOCAL_DATA", BASE / "data")).expanduser()
+DATA_DIR = Path(os.environ.get("LUNA_LOCAL_DATA", "/tmp/luna-data")).expanduser()
 DB_PATH = DATA_DIR / "luna.sqlite3"
+
 if DB_BACKEND == "sqlite":
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     (DATA_DIR / "blobs").mkdir(parents=True, exist_ok=True)
