@@ -1,0 +1,10 @@
+# Optional local-development template only.
+# Production Hostless deployment: set these as Environment Variables in the lunahost App.
+BOT_TOKEN=
+BOT_USERNAME=Luna_2Code_bot
+PUBLIC_URL=
+WEBHOOK_SECRET=
+CODE_TTL_SECONDS=600
+LINK_TTL_SECONDS=900
+BOT_NAME=Луна
+BOT_WIDGET_ENABLED=1

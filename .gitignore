@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+data/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+bot_settings.txt
+bot_settings.local.txt
