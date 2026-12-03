@@ -59,33 +59,51 @@ def err(msg, code=400):
 
 
 # ---------------- охрана каждого запроса ----------------
+
 @app.before_request
 def guard():
+    origin = request.headers.get("Origin", "").rstrip("/")
+
+    # CORS: разрешаем предварительные запросы только с доверенных сайтов.
+    if origin and origin not in config.CORS_ORIGINS:
+        abort(403)
+
+    # Preflight OPTIONS не содержит пользовательской подписи.
+    # Для разрешённого Origin возвращаем ответ до проверки авторизации.
+    if request.method == "OPTIONS" and (
+        request.path.startswith("/api/") or request.path.startswith("/blob/")
+    ):
+        if not origin:
+            abort(403)
+        return Response(status=204)
+
     ip = security.client_ip(request)
     g.ip = ip
     g.uid = None
+
     if not security.ip_allowed(ip):
         storage.audit("IP не в списке разрешённых", ip)
         abort(403)
+
     if security.is_banned(ip):
         abort(429)
-    origin = request.headers.get("Origin", "").rstrip("/")
-    if origin and (not config.CORS_ORIGINS or origin not in config.CORS_ORIGINS):
-        abort(403)
-    if request.method == "OPTIONS" and (request.path.startswith("/api/") or request.path.startswith("/blob/")):
-        return Response(status=204)
+
     if not request.path.startswith("/api/"):
         return None
+
     if request.method != "POST":
         abort(405)
+
     if request.path in OPEN:
         if security.hit("auth:" + ip, 40, 3600):
             return err("Слишком много попыток с вашего адреса. Попробуйте через час", 429)
         return None
+
     uid, why = security.check_request(request)
     if not uid:
         security.bad_signature(ip, why)
         return err("Запрос отклонён: нет действительной подписи (" + why + ")", 401)
+
     g.uid = uid
     return None
 
