@@ -106,7 +106,14 @@ def guard():
 
     g.uid = uid
     return None
-
+    print(
+        "[LUNA CORS DEBUG]",
+        "method=", request.method,
+        "path=", request.path,
+        "origin=", repr(origin),
+        "allowed=", repr(sorted(config.CORS_ORIGINS)),
+        flush=True
+    )
 
 @app.after_request
 def headers(resp):
