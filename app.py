@@ -63,7 +63,14 @@ def err(msg, code=400):
 @app.before_request
 def guard():
     origin = request.headers.get("Origin", "").rstrip("/")
-
+    print(
+    "[LUNA CORS DEBUG]",
+    "method=", request.method,
+    "path=", request.path,
+    "origin=", repr(origin),
+    "allowed=", repr(sorted(config.CORS_ORIGINS)),
+    flush=True
+    )
     # CORS: разрешаем предварительные запросы только с доверенных сайтов.
     if origin and origin not in config.CORS_ORIGINS:
         abort(403)
